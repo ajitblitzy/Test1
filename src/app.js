@@ -7,7 +7,6 @@ app.get('/hello', (req, res) => {
   res.type('text/plain').send('Hello world');
 });
 
-// Terminal catch-all: registered last, so it answers only requests no route matched.
 app.use((req, res) => {
   res.status(404).json({ error: 'Not Found' });
 });

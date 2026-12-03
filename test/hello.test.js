@@ -6,7 +6,6 @@ const app = require('../src/app');
 let server;
 let baseUrl;
 
-// Port 0 asks the OS for a free port, so the suite never collides with another listener.
 test.before(async () => {
   server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));

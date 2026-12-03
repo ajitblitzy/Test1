@@ -6,14 +6,9 @@ const path = require('node:path');
 
 const repositoryRoot = path.join(__dirname, '..');
 
-// The entry point prints the port it actually bound, which is the only way to learn the
-// OS-chosen port when the child is started with PORT=0. The anchors prove it is the whole line.
 const listeningLine = /^Listening on http:\/\/localhost:(\d+)$/;
 const startTimeoutMs = 10000;
 
-// Stdout arrives in arbitrary chunks, so complete lines are split off and any partial
-// remainder is buffered; matching the accumulated buffer directly would be fragile. The
-// timer bounds the wait so a child that never prints fails the test instead of hanging it.
 function boundPort(child, stderr) {
   return new Promise((resolve, reject) => {
     let stdout = '';
@@ -53,10 +48,8 @@ test('the entry point answers GET /hello and exits 0 on SIGTERM', async (t) => {
     stderr += chunk;
   });
 
-  // Subscribed before the kill: a child that exits early would otherwise be missed and awaited forever.
   const exited = once(child, 'exit');
 
-  // Backstop for a failed assertion before the finally block, so no child outlives the suite.
   t.after(() => {
     if (child.exitCode === null) {
       child.kill('SIGTERM');
