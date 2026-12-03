@@ -1,6 +1,7 @@
 const app = require('./app');
 
 const DEFAULT_PORT = 3000;
+const SHUTDOWN_TIMEOUT_MS = 5000;
 
 function resolvePort(raw) {
   if (typeof raw === 'string' && /^\d+$/.test(raw)) {
@@ -32,6 +33,7 @@ if (require.main === module) {
     server.close(() => {
       process.exit(0);
     });
+    setTimeout(() => server.closeAllConnections(), SHUTDOWN_TIMEOUT_MS).unref();
   };
 
   process.on('SIGINT', shutdown);

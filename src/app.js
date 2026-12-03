@@ -1,6 +1,7 @@
 const express = require('express');
 
 const app = express();
+app.enable('case sensitive routing');
 
 // res.send() of a String body defaults Content-Type to text/html, so the type is set explicitly.
 app.get('/hello', (req, res) => {
