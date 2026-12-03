@@ -71,8 +71,6 @@ test('the entry point answers GET /hello and exits 0 on SIGTERM', async (t) => {
     stderr += chunk;
   });
 
-  // once() rejects when the child emits 'error' on a failed spawn, so that rejection is
-  // turned into a value here, where it can occur, instead of at the await below.
   const exited = once(child, 'exit').then(
     ([code, signal]) => ({ code, signal }),
     (error) => ({ code: null, signal: null, error }),
@@ -81,8 +79,6 @@ test('the entry point answers GET /hello and exits 0 on SIGTERM', async (t) => {
   t.after(() => {
     if (child.exitCode === null) {
       child.kill('SIGTERM');
-      // A child that ignores SIGTERM would hold the runner open through its pipes and its
-      // process handle, so the backstop releases both once the test has given up on it.
       child.stdout.destroy();
       child.stderr.destroy();
       child.unref();
@@ -92,7 +88,6 @@ test('the entry point answers GET /hello and exits 0 on SIGTERM', async (t) => {
   let exit;
   try {
     const port = await boundPort(child, () => stderr);
-    // PORT is '0' and the fallback is 3000, so neither value proves port resolution ran.
     assert.ok(port > 0 && port !== 3000, `expected an OS-assigned port, got ${port}`);
     const response = await fetch(`http://localhost:${port}/hello`);
     assert.equal(response.status, 200, `expected 200 from GET /hello, got ${response.status}; stderr: ${JSON.stringify(stderr)}`);
